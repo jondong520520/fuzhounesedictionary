@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Assistant from "./Assistant";
 import { useL } from "./LangProvider";
 
@@ -71,6 +71,17 @@ export default function SearchBar({
   const [narrow, setNarrow] = useState(false);
   const [askOpen, setAskOpen] = useState(askOpen0);
 
+  // Reference to the hidden search ID input.
+  const searchIdRef = useRef<HTMLInputElement>(null);
+
+  // Generate a new ID whenever the user submits a search.
+  function handleSubmit() {
+    if (searchIdRef.current) {
+      searchIdRef.current.value = crypto.randomUUID();
+    }
+  }
+
+
   useEffect(() => {
     const mq = window.matchMedia(NARROW);
     const update = () => setNarrow(mq.matches);
@@ -81,7 +92,18 @@ export default function SearchBar({
 
   return (
     <div>
-      <form action="/" method="get" role="search" className="relative">
+            <form
+        action="/"
+        method="get"
+        role="search"
+        className="relative"
+        onSubmit={handleSubmit}
+      >
+        <input
+          ref={searchIdRef}
+          type="hidden"
+          name="search_id"
+        />
         <label htmlFor={id} className="sr-only">
           {label}
         </label>
